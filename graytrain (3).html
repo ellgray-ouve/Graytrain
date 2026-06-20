@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gray Train">
+<meta name="theme-color" content="#0a0a0a">
+<title>Gray Train</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1c1c1c;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0ede8;
+  --muted: #888;
+  --accent: #c8f060;
+  --accent2: #7eb8ff;
+  --danger: #ff6b6b;
+  --orange: #ff9f43;
+  --radius: 14px;
+  --font-head: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+
+/* NAV */
+.nav{display:flex;border-bottom:1px solid var(--border);background:var(--bg);z-index:100;flex-shrink:0}
+.nav-btn{flex:1;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-family:var(--font-head);letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;transition:color 0.15s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn svg{width:20px;height:20px;stroke-width:1.5}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:16px}
+.screen.active{display:block}
+
+/* HEADER */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 12px}
+.logo{font-family:var(--font-head);font-size:28px;font-weight:900;letter-spacing:0.04em;color:var(--text)}
+.logo span{color:var(--accent)}
+.top-sub{font-size:12px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 10px;padding:16px;cursor:pointer;transition:border-color 0.15s,background 0.15s}
+.card:active{background:var(--surface2)}
+.card.active-card{border-color:var(--accent)}
+.card-row{display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:0.02em}
+.card-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{display:inline-block;font-size:10px;font-family:var(--font-head);letter-spacing:0.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-top:6px;margin-right:4px}
+.pill-str{background:rgba(200,240,96,0.12);color:var(--accent)}
+.pill-run{background:rgba(126,184,255,0.12);color:var(--accent2)}
+.pill-mob{background:rgba(255,159,67,0.14);color:var(--orange)}
+.pill-rest{background:rgba(255,255,255,0.05);color:var(--muted)}
+
+/* SESSION VIEW */
+.session-header{padding:20px 16px 10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.session-title{font-family:var(--font-head);font-size:32px;font-weight:900;letter-spacing:0.02em}
+.session-meta{font-size:13px;color:var(--muted);margin-top:4px}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:16px 16px 8px;font-family:var(--font-body)}
+.back-btn svg{width:16px;height:16px}
+
+.section-label{font-family:var(--font-head);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:14px 16px 6px}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 8px;overflow:hidden}
+.ex-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer}
+.ex-name{font-family:var(--font-head);font-size:17px;font-weight:600;letter-spacing:0.02em}
+.ex-sets-badge{font-size:11px;color:var(--muted);background:var(--surface2);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ex-note{font-size:12px;color:var(--muted);padding:0 16px 10px}
+.ex-body{border-top:1px solid var(--border);padding:12px 16px}
+.swap-btn{font-size:11px;color:var(--accent2);background:none;border:none;cursor:pointer;font-family:var(--font-body);padding:0;margin-bottom:10px;letter-spacing:0.03em}
+
+/* SET LOGGER */
+.set-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.set-num{font-family:var(--font-head);font-size:13px;color:var(--muted);width:20px;flex-shrink:0}
+.set-input-wrap{flex:1;display:flex;gap:6px}
+.set-input{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:15px;font-family:var(--font-head);font-weight:600;text-align:center;padding:8px 4px;width:100%;-webkit-appearance:none}
+.set-input:focus{outline:none;border-color:var(--accent)}
+.set-input::placeholder{color:var(--muted);font-weight:400}
+.set-label{font-size:10px;color:var(--muted);text-align:center;margin-top:2px;letter-spacing:0.04em;text-transform:uppercase}
+.set-done-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border2);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background 0.15s,border-color 0.15s}
+.set-done-btn.done{background:var(--accent);border-color:var(--accent)}
+.set-done-btn svg{width:16px;height:16px;stroke:var(--muted)}
+.set-done-btn.done svg{stroke:#000}
+.add-set-btn{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;font-family:var(--font-body);padding:4px 0;letter-spacing:0.03em}
+
+/* REST TIMER */
+.rest-timer{background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:8px;display:none;align-items:center;justify-content:space-between}
+.rest-timer.visible{display:flex}
+.rest-count{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--accent)}
+.rest-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+.rest-skip{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer}
+
+/* RPE */
+.rpe-row{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.rpe-btn{flex:1;min-width:28px;padding:6px 2px;border-radius:6px;border:1px solid var(--border);background:none;font-size:12px;font-family:var(--font-head);color:var(--muted);cursor:pointer;text-align:center;transition:all 0.1s}
+.rpe-btn.sel{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.rpe-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:8px;margin-bottom:4px}
+
+/* SESSION NOTE */
+.session-note-wrap{margin:0 16px 8px}
+.session-note{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:var(--font-body);padding:12px 14px;resize:none;min-height:72px}
+.session-note:focus{outline:none;border-color:var(--border2)}
+.session-note::placeholder{color:var(--muted)}
+.finish-btn{display:block;width:calc(100% - 32px);margin:16px 16px 0;padding:16px;background:var(--accent);color:#000;font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;border:none;border-radius:var(--radius);cursor:pointer;transition:opacity 0.15s}
+.finish-btn:active{opacity:0.85}
+
+/* PROGRESS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-val{font-family:var(--font-head);font-size:32px;font-weight:900;color:var(--accent)}
+.stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px}
+.pr-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.pr-row:last-child{border-bottom:none}
+.pr-name{font-size:14px}
+.pr-val{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--accent)}
+.history-row{padding:11px 0;border-bottom:1px solid var(--border)}
+.history-row:last-child{border-bottom:none}
+.history-date{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+.history-title{font-size:14px;margin-top:2px}
+.history-note{font-size:12px;color:var(--muted);margin-top:2px;font-style:italic}
+
+/* BODY WEIGHT */
+.bw-section{margin:0 16px 16px}
+.bw-row{display:flex;gap:8px;margin-bottom:10px}
+.bw-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:18px;font-family:var(--font-head);font-weight:700;padding:10px 14px}
+.bw-input:focus{outline:none;border-color:var(--accent)}
+.bw-log-btn{background:var(--accent);color:#000;border:none;border-radius:10px;font-family:var(--font-head);font-size:15px;font-weight:700;padding:10px 18px;cursor:pointer;letter-spacing:0.04em}
+
+/* KNEE CHECKLIST */
+.checklist-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.checklist-item:last-child{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.check-box.checked{background:var(--accent);border-color:var(--accent)}
+.check-box svg{width:13px;height:13px;stroke:#000;display:none}
+.check-box.checked svg{display:block}
+.check-text{font-size:14px}
+.check-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.checklist-progress{height:4px;background:var(--surface2);border-radius:2px;margin:12px 16px 4px}
+.checklist-bar{height:4px;background:var(--accent);border-radius:2px;transition:width 0.3s}
+.checklist-pct{font-size:11px;color:var(--muted);text-align:right;padding:0 16px 12px;letter-spacing:0.04em}
+
+/* STREAK */
+.streak-display{text-align:center;padding:24px 16px 16px}
+.streak-num{font-family:var(--font-head);font-size:72px;font-weight:900;color:var(--accent);line-height:1}
+.streak-lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:6px}
+
+/* SWAP MODAL */
+.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.7);z-index:200;flex-direction:column;justify-content:flex-end}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px 32px;max-height:70vh;overflow-y:auto}
+.modal-title{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:16px}
+.modal-close{float:right;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+.alt-item{padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.alt-item:last-child{border-bottom:none}
+.alt-item:active{opacity:0.7}
+.alt-name{font-size:15px}
+.alt-note{font-size:12px;color:var(--muted);margin-top:2px}
+.use-btn{font-size:12px;color:var(--accent);font-family:var(--font-head);font-weight:700;letter-spacing:0.04em;white-space:nowrap;margin-left:12px}
+
+/* TOAST */
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-family:var(--font-head);font-weight:700;font-size:14px;letter-spacing:0.05em;padding:10px 20px;border-radius:30px;opacity:0;transition:opacity 0.2s;white-space:nowrap;z-index:300}
+.toast.show{opacity:1}
+
+/* PR FLASH */
+.pr-flash{background:rgba(200,240,96,0.1);border:1px solid rgba(200,240,96,0.3);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--accent);margin-top:6px;display:none}
+.pr-flash.show{display:block}
+
+.empty-state{text-align:center;padding:40px 24px;color:var(--muted);font-size:14px;line-height:1.6}
+.section-divider{font-family:var(--font-head);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:6px 16px;margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- SCREENS -->
+<div id="screen-today" class="screen active">
+  <div class="top-bar">
+    <div><div class="logo">GRAY <span>TRAIN</span></div><div class="top-sub" id="today-date"></div></div>
+    <div id="streak-badge" style="text-align:right"><div style="font-family:var(--font-head);font-size:28px;font-weight:900;color:var(--accent)" id="streak-num">0</div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase">streak</div></div>
+  </div>
+
+  <!-- Week reorder strip -->
+  <div style="padding:0 16px 12px">
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">This week — tap any session to start</div>
+    <div id="week-strip" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px"></div>
+  </div>
+
+  <div id="nudge-banner"></div>
+
+  <div id="today-sessions"></div>
+</div>
+
+<div id="screen-session" class="screen">
+  <button class="back-btn" onclick="closeSession()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back
+  </button>
+  <div id="session-content"></div>
+</div>
+
+<div id="screen-progress" class="screen">
+  <div class="top-bar"><div class="logo">GRAY <span>TRAIN</span></div><div class="top-sub">Progress</div></div>
+  <div id="progress-content"></div>
+</div>
+
+<div id="screen-knee" class="screen">
+  <div class="top-bar"><div class="logo">GRAY <span>TRAIN</span></div><div class="top-sub">Daily rehab</div></div>
+  <div id="knee-content"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('today',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Today
+  </button>
+  <button class="nav-btn" onclick="showScreen('progress',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Progress
+  </button>
+  <button class="nav-btn" onclick="showScreen('knee',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+    Rehab
+  </button>
+</nav>
+
+<!-- SWAP MODAL -->
+<div class="modal-overlay" id="swap-modal">
+  <div class="modal-sheet">
+    <button class="modal-close" onclick="closeSwap()">&#x2715;</button>
+    <div class="modal-title">Swap exercise</div>
+    <div id="swap-list"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PROGRAM = [
+  {
+    id:'A', label:'Full body A', type:'str', pill:'pill-str', pillLabel:'Strength',
+    meta:'Push · Pull · Hinge · Knee rehab · Core',
+    sections:[
+      {name:'Warm-up (10 min)', exercises:[
+        {id:'warmup-hip',name:'Hip 90/90 rotations',note:'2 min — hip mobility',sets:[{},{} ]},
+        {id:'warmup-sq',name:'Spanish squat hold',note:'3×20s — knee prep',sets:[{},{},{}]},
+        {id:'warmup-band',name:'Band pull-aparts',note:'Shoulder warm-up',sets:[{},{}]}
+      ]},
+      {name:'Main lifts', exercises:[
+        {id:'front-squat',name:'Front squat',note:'Knee tracking focus',sets:[{warm:true},{},{}],alts:['Goblet squat','Hack squat','Leg press']},
+        {id:'wt-pullup',name:'Weighted pull-up',note:'Add belt weight when 8 reps easy',sets:[{warm:true},{},{}],alts:['Lat pulldown','Band-assisted pull-up','Ring row']},
+        {id:'db-rdl',name:'DB Romanian deadlift',note:'Hip hinge — feel glutes load',sets:[{},{}],alts:['Trap bar RDL','Cable pull-through','Good morning']},
+        {id:'dips-wt',name:'Dips (weighted)',note:'Chest dip variation',sets:[{},{}],alts:['Ring dip','Bench dip','Close-grip push-up']}
+      ]},
+      {name:'Shoulders · Traps · Neck', exercises:[
+        {id:'ohp',name:'Overhead press',note:'Strict form, full lockout',sets:[{},{}],alts:['DB shoulder press','Arnold press','Landmine press']},
+        {id:'shrugs',name:'Barbell shrugs',note:'Pause at top',sets:[{},{}],alts:['DB shrugs','Cable shrugs','Trap bar shrugs']},
+        {id:'neck-a',name:'Neck harness flexion',note:'Light — front + back',sets:[{},{}],alts:['Plate neck curl','Band neck work','Isometric neck holds']}
+      ]},
+      {name:'Arms', exercises:[
+        {id:'db-curl-a',name:'DB bicep curl',note:'Strict, slow eccentric',sets:[{},{}],alts:['Barbell curl','Cable curl','Hammer curl']},
+        {id:'oh-tricep-a',name:'Overhead tricep extension',note:'DB or cable — full stretch',sets:[{},{}],alts:['Skull crusher','Tricep pushdown','Close-grip bench']}
+      ]},
+      {name:'Gymnastic core', exercises:[
+        {id:'hollow',name:'Hollow body hold',note:'Tuck → straddle → straight',sets:[{},{}],alts:['Arch body hold','Hollow body rocks','Superman hold']},
+        {id:'hang-kr',name:'Hanging knee raise',note:'Slow and controlled, no swing',sets:[{},{}],alts:['Hanging leg raise','Toes to bar','Hanging L-sit']}
+      ]},
+      {name:'Knee rehab', exercises:[
+        {id:'span-sq-a',name:'Spanish squat isometric',note:'45° knee angle, 30s hold',sets:[{},{},{}]},
+        {id:'calf-a',name:'Single-leg calf raise',note:'Slow eccentric — full range',sets:[{},{}]},
+        {id:'step-down-a',name:'Step-down',note:'Off a step, full control',sets:[{},{}]}
+      ]}
+    ]
+  },
+  {
+    id:'B', label:'Run + Mobility', type:'run', pill:'pill-run', pillLabel:'Run',
+    meta:'30–40 min easy + stretch',
+    sections:[
+      {name:'Run', exercises:[
+        {id:'easy-run',name:'Easy aerobic run',note:'30–40 min, zone 2 — conversational pace',sets:[{}]}
+      ]},
+      {name:'Flexibility (15 min)', exercises:[
+        {id:'hip-flex',name:'Hip flexor lunge stretch',note:'2 min each side',sets:[{},{}]},
+        {id:'pigeon',name:'Pigeon pose',note:'Deep glute/hip — 90s each side',sets:[{},{}]},
+        {id:'nordic-str',name:'Nordic hamstring stretch',note:'Controlled — knee health',sets:[{},{}]},
+        {id:'calf-str',name:'Calf stretch — wall + bent knee',note:'Targets gastroc and soleus',sets:[{},{}]},
+        {id:'pec-str',name:'Doorframe pec stretch',note:'Shoulder health',sets:[{},{}]}
+      ]}
+    ]
+  },
+  {
+    id:'C', label:'Full body B', type:'str', pill:'pill-str', pillLabel:'Strength',
+    meta:'Hinge · Push · Pull · Hip · Core',
+    sections:[
+      {name:'Warm-up', exercises:[
+        {id:'warmup-glute',name:'Glute bridge march',note:'Hip activation — 2×10 each',sets:[{},{}]},
+        {id:'warmup-cat',name:'Cat-cow + thoracic rotation',note:'Spine prep',sets:[{},{}]},
+        {id:'warmup-cos',name:'Cossack squat',note:'Hip mobility — 2×5 each',sets:[{},{}]}
+      ]},
+      {name:'Main lifts', exercises:[
+        {id:'trap-dl',name:'Trap bar deadlift',note:'Knee-friendly hinge',sets:[{warm:true},{},{}],alts:['Conventional deadlift','Sumo deadlift','KB swing']},
+        {id:'incline-press',name:'Incline DB press',note:'Chest + shoulder push',sets:[{warm:true},{},{}],alts:['Flat bench press','Push-up weighted','Floor press']},
+        {id:'bb-row',name:'Barbell row',note:'Retract scapula at top',sets:[{},{}],alts:['Pendlay row','Cable row','DB row']},
+        {id:'bss',name:'Bulgarian split squat',note:'Rear foot elevated',sets:[{},{}],alts:['Reverse lunge','Step-up','Pistol squat progression']}
+      ]},
+      {name:'Shoulders · Traps · Neck', exercises:[
+        {id:'lat-raise',name:'Lateral raise',note:'Cable or DB — slow eccentric',sets:[{},{}],alts:['Cable lateral raise','Band lateral raise','DB leaning lateral']},
+        {id:'face-pull',name:'Face pulls',note:'Cable — rear delt + trap health',sets:[{},{}],alts:['Band pull-apart','Prone Y-raise','Reverse fly']},
+        {id:'neck-lat',name:'Neck lateral flexion',note:'Plate or band — gentle',sets:[{},{}],alts:['Band neck lateral','Isometric lateral push','Manual resistance']}
+      ]},
+      {name:'Arms', exercises:[
+        {id:'incline-curl-b',name:'Incline DB curl',note:'Full stretch at bottom',sets:[{},{}],alts:['Preacher curl','Cable curl','Drag curl']},
+        {id:'cgbp-b',name:'Close-grip bench press',note:'Tricep-focused press',sets:[{},{}],alts:['Tricep dip','Overhead extension','Diamond push-up']}
+      ]},
+      {name:'Gymnastic core', exercises:[
+        {id:'l-sit',name:'L-sit progression',note:'Tuck L-sit → full L-sit',sets:[{},{}],alts:['Parallette L-sit','Floor L-sit','V-sit progression']},
+        {id:'ab-wheel',name:'Ab wheel rollout',note:'From knees — keep back neutral',sets:[{},{}],alts:['Barbell rollout','TRX fallout','Stability ball rollout']}
+      ]},
+      {name:'Hip strengthening', exercises:[
+        {id:'cop-plank',name:'Copenhagen plank',note:'Adductor + hip stability',sets:[{},{}]},
+        {id:'clamshell',name:'Banded clamshell',note:'Glute med — feel burn',sets:[{},{}]},
+        {id:'slg-bridge',name:'Single-leg glute bridge',note:'Hold at top 2s',sets:[{},{}]}
+      ]},
+      {name:'Knee rehab', exercises:[
+        {id:'span-sq-c',name:'Spanish squat isometric',note:'30s hold — controlled',sets:[{},{},{}]},
+        {id:'step-down-c',name:'Step-down',note:'Slow eccentric focus',sets:[{},{}]}
+      ]}
+    ]
+  },
+  {
+    id:'D', label:'Active recovery', type:'mob', pill:'pill-mob', pillLabel:'Recovery',
+    meta:'Mobility + light movement',
+    sections:[
+      {name:'Optional (20–30 min)', exercises:[
+        {id:'yoga',name:'Yoga flow or full-body stretch',note:'Focus on hips, hamstrings, thoracic',sets:[{}]},
+        {id:'foam-roll',name:'Foam rolling',note:'Quads, IT band, calves, thoracic',sets:[{}]},
+        {id:'walk',name:'Walking',note:'20–30 min easy',sets:[{}]}
+      ]},
+      {name:'Knee + hip maintenance', exercises:[
+        {id:'span-sq-d',name:'Spanish squat isometric',note:'Maintenance dose',sets:[{},{}]},
+        {id:'hip-90-d',name:'90/90 hip stretch',note:'Each side',sets:[{},{}]},
+        {id:'seated-calf',name:'Seated calf raise',note:'Soleus work',sets:[{},{}]}
+      ]}
+    ]
+  },
+  {
+    id:'E', label:'Full body C', type:'str', pill:'pill-str', pillLabel:'Strength',
+    meta:'Athletic · Explosive · Functional · Arms',
+    sections:[
+      {name:'Warm-up', exercises:[
+        {id:'warmup-jj',name:'Jumping jacks + arm circles',note:'2 min general warm-up',sets:[{}]},
+        {id:'warmup-hip-e',name:'Hip circle + leg swings',note:'Hip mobility',sets:[{}]},
+        {id:'warmup-scap',name:'Scapular push-up',note:'Shoulder prep',sets:[{},{}]}
+      ]},
+      {name:'Main lifts', exercises:[
+        {id:'goblet-box',name:'Tempo goblet squat',note:'3s down, explosive up — swap to box jump if space allows',sets:[{},{}],alts:['Box jump','Jump squat','Broad jump']},
+        {id:'ring-row',name:'Ring rows / TRX row',note:'Bodyweight pull — scapular retraction',sets:[{},{}],alts:['Inverted row','Cable row','Chest-supported row']},
+        {id:'pushup-var',name:'Push-up variations',note:'Archer / deficit / weighted vest',sets:[{},{}],alts:['Weighted push-up','Ring push-up','Archer push-up']},
+        {id:'sl-rdl',name:'Single-leg RDL',note:'DB — balance, hip hinge, glute',sets:[{},{}],alts:['KB single-leg RDL','Assisted SL RDL','Hip hinge to step']}
+      ]},
+      {name:'Functional', exercises:[
+        {id:'zercher-gm-c',name:'Zercher good morning',note:'Bar in elbow crook, hinge forward — great hamstring/upper back stretch',sets:[{},{}],alts:['Zercher squat','Standard good morning','Cable pull-through']},
+        {id:'kb-swing',name:'Kettlebell swing',note:'Hip hinge power — minimal space needed',sets:[{},{}],alts:['Sled push or drag','Farmer\u2019s carry','Battle ropes']},
+        {id:'turkish-getup',name:'Turkish get-up',note:'Full-body control — light load, focus on form',sets:[{},{}],alts:['Half get-up','Bear crawl','Crawling variations']}
+      ]},
+      {name:'Back extensions', exercises:[
+        {id:'back-ext',name:'Back extension',note:'Hyperextension bench — squeeze glutes + lower back at top',sets:[{},{}],alts:['Reverse hyper','Superman hold','Good morning (light)']}
+      ]},
+      {name:'Shoulders · Traps · Neck', exercises:[
+        {id:'hspu',name:'Handstand push-up progression',note:'Wall HSPU or pike push-up',sets:[{},{}],alts:['Pike push-up','Wall HSPU negative','Seated DB press']},
+        {id:'upright-row',name:'Upright row',note:'Trap and delt combo',sets:[{},{}],alts:['Cable upright row','Band upright row','High pull']},
+        {id:'neck-e',name:'Neck plate curl',note:'Lying face down — posterior neck',sets:[{},{}],alts:['Band neck curl','Manual resistance neck','Isometric neck']}
+      ]},
+      {name:'Arms', exercises:[
+        {id:'hammer-curl-e',name:'Hammer curl',note:'Neutral grip — brachialis + forearm',sets:[{},{}],alts:['Rope hammer curl','Cross-body curl','Zottman curl']},
+        {id:'rope-pushdown-e',name:'Rope tricep pushdown',note:'Full lockout, squeeze',sets:[{},{}],alts:['Overhead rope extension','Single-arm pushdown','Bench dip']}
+      ]},
+      {name:'Gymnastic core', exercises:[
+        {id:'dragon-flag',name:'Dragon flag progression',note:'Tuck → straddle → straight',sets:[{},{}],alts:['Lying leg raise','Reverse crunch','Tuck back lever']},
+        {id:'wt-plank',name:'Weighted plank',note:'Plate on back — 30–45s',sets:[{},{}],alts:['RKC plank','Plank reach','Stir the pot']}
+      ]},
+      {name:'Knee rehab + hip', exercises:[
+        {id:'span-sq-e',name:'Spanish squat isometric',note:'Small pause at bottom',sets:[{},{},{}]},
+        {id:'lat-band',name:'Lateral band walk',note:'Hip abductor strength',sets:[{},{}]},
+        {id:'calf-e',name:'Single-leg calf raise',note:'Slow eccentric, full range',sets:[{},{}]}
+      ]}
+    ]
+  }
+];
+
+const KNEE_CHECKLIST = [
+  {id:'k1',name:'Spanish squat hold',sub:'3 × 30s each side'},
+  {id:'k2',name:'Step-downs',sub:'2 × 10 each leg, slow'},
+  {id:'k3',name:'Single-leg calf raise',sub:'2 × 15 each, slow eccentric'},
+  {id:'k4',name:'Calf stretch — bent knee',sub:'60s each side (soleus)'},
+  {id:'k5',name:'Hip 90/90 rotation',sub:'1 min each side'},
+  {id:'k6',name:'Ice or contrast therapy',sub:'Optional — after hard session'}
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+function defaultState(){
+  return {
+    weekOrder: ['A','B','C','D','E'],
+    logs: {},
+    prs: {},
+    bodyweight: [],
+    streak: {count:0,lastDate:null},
+    kneeLog: {},
+    swaps: {}
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('gt_state');
+    if(raw) return Object.assign(defaultState(), JSON.parse(raw));
+  }catch(e){}
+  return defaultState();
+}
+
+function saveState(s){
+  try{
+    localStorage.setItem('gt_state', JSON.stringify(s));
+  }catch(e){
+    console.error('Save failed', e);
+    toast('Save failed');
+  }
+}
+
+let state = loadState();
+let currentSession = null;
+let sessionLogs = {};
+let restInterval = null;
+let swapTarget = null;
+
+
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){ return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+
+function updateStreak(){
+  const t = today();
+  const s = state.streak;
+  if(s.lastDate === t) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr = yesterday.toISOString().slice(0,10);
+  if(s.lastDate === yStr){ s.count++; } else { s.count = 1; }
+  s.lastDate = t;
+  state.streak = s;
+  saveState(state);
+}
+
+// ── SCREEN NAV ────────────────────────────────────────────────────────────────
+function showScreen(name, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='progress') renderProgress();
+  if(name==='knee') renderKnee();
+}
+
+function daysSinceLastDone(sessionId){
+  const entries = Object.values(state.logs).filter(l=>l.session===sessionId);
+  if(!entries.length) return 9999;
+  const latest = entries.sort((a,b)=>b.ts-a.ts)[0];
+  return Math.floor((Date.now()-latest.ts)/86400000);
+}
+
+function getNudgeSession(){
+  const strengthIds = PROGRAM.filter(p=>p.type==='str').map(p=>p.id);
+  let best = null, bestDays = -1;
+  strengthIds.forEach(id=>{
+    const d = daysSinceLastDone(id);
+    if(d > bestDays){ bestDays = d; best = id; }
+  });
+  return {id:best, days:bestDays};
+}
+
+// ── TODAY SCREEN ──────────────────────────────────────────────────────────────
+function renderToday(){
+  document.getElementById('today-date').textContent = fmtDate(today());
+  document.getElementById('streak-num').textContent = state.streak.count;
+
+  // Week strip
+  const strip = document.getElementById('week-strip');
+  strip.innerHTML = state.weekOrder.map((id,i)=>{
+    const d = PROGRAM.find(p=>p.id===id);
+    const done = state.logs[today()+'-'+id];
+    return `<div onclick="openSession('${id}')" style="flex-shrink:0;background:var(--surface);border:1px solid ${done?'var(--accent)':'var(--border)'};border-radius:10px;padding:8px 12px;cursor:pointer;min-width:80px;text-align:center">
+      <div style="font-family:var(--font-head);font-size:11px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase">Day ${i+1}</div>
+      <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-top:2px;color:${done?'var(--accent)':'var(--text)'}">${d.id}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${done?'Done':'–'}</div>
+    </div>`;
+  }).join('');
+
+  // Nudge banner — surfaces whichever strength day has been neglected
+  const nudge = getNudgeSession();
+  const nudgeCont = document.getElementById('nudge-banner');
+  if(nudge.id && nudge.days >= 5){
+    const d = PROGRAM.find(p=>p.id===nudge.id);
+    const daysTxt = nudge.days===9999 ? "never done" : `${nudge.days} days ago`;
+    nudgeCont.innerHTML = `<div class="card" style="border-color:var(--orange);background:rgba(255,159,67,0.06)" onclick="openSession('${nudge.id}')">
+      <div style="font-size:11px;color:var(--orange);text-transform:uppercase;letter-spacing:0.06em;font-family:var(--font-head)">Worth revisiting</div>
+      <div class="card-title" style="margin-top:4px">${d.label}</div>
+      <div class="card-sub">Last done: ${daysTxt}. Mix it back in to keep the program balanced.</div>
+    </div>`;
+  } else {
+    nudgeCont.innerHTML = '';
+  }
+
+  // Sessions list
+  const cont = document.getElementById('today-sessions');
+  cont.innerHTML = `<div style="padding:4px 16px 8px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">All sessions</div>` +
+    PROGRAM.map(d=>{
+      const done = state.logs[today()+'-'+d.id];
+      return `<div class="card${done?' active-card':''}" onclick="openSession('${d.id}')">
+        <div class="card-row">
+          <div>
+            <div class="card-title">${d.label}</div>
+            <div class="card-sub">${d.meta}</div>
+            <div><span class="pill ${d.pill}">${d.pillLabel}</span>${done?'<span class="pill" style="background:rgba(200,240,96,0.1);color:var(--accent)">Done today</span>':''}</div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// ── SESSION VIEW ──────────────────────────────────────────────────────────────
+function openSession(id){
+  currentSession = PROGRAM.find(p=>p.id===id);
+  sessionLogs = {};
+  // Deep clone exercises with swap overrides
+  const sess = JSON.parse(JSON.stringify(currentSession));
+  if(state.swaps[id]){
+    sess.sections.forEach(sec=>{
+      sec.exercises = sec.exercises.map(ex=>{
+        if(state.swaps[id][ex.id]){ ex.name = state.swaps[id][ex.id]; }
+        return ex;
+      });
+    });
+  }
+  currentSession = sess;
+
+  document.getElementById('screen-today').classList.remove('active');
+  document.getElementById('screen-session').classList.add('active');
+  document.querySelector('.nav-btn.active')?.classList.remove('active');
+
+  renderSession();
+}
+
+function closeSession(){
+  clearInterval(restInterval);
+  document.getElementById('screen-session').classList.remove('active');
+  document.getElementById('screen-today').classList.add('active');
+  document.querySelector('.nav-btn[onclick*="today"]').classList.add('active');
+}
+
+function renderSession(){
+  const d = currentSession;
+  let html = `
+    <div class="session-header">
+      <div class="session-title">${d.label}</div>
+      <div class="session-meta">${d.meta}</div>
+    </div>`;
+
+  d.sections.forEach(sec=>{
+    html += `<div class="section-label">${sec.name}</div>`;
+    sec.exercises.forEach(ex=>{
+      const hasAlts = ex.alts && ex.alts.length;
+      html += `<div class="ex-card" id="excard-${ex.id}">
+        <div class="ex-header" onclick="toggleEx('${ex.id}')">
+          <div>
+            <div class="ex-name" id="exname-${ex.id}">${ex.name}</div>
+            ${ex.note?`<div class="ex-note">${ex.note}</div>`:''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="ex-sets-badge">${ex.sets.length} set${ex.sets.length!==1?'s':''}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5" id="chevron-${ex.id}"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="ex-body" id="exbody-${ex.id}" style="display:none">
+          ${hasAlts?`<button class="swap-btn" onclick="openSwap('${ex.id}',${JSON.stringify(ex.alts).replace(/"/g,'&quot;')})">Swap exercise</button>`:''}
+          <div id="sets-${ex.id}">
+            ${ex.sets.map((s,i)=>renderSetRow(ex.id,i,s.warm)).join('')}
+          </div>
+          <button class="add-set-btn" onclick="addSet('${ex.id}')">+ Add set</button>
+          <div class="rpe-label">Session RPE</div>
+          <div class="rpe-row">${[6,7,8,9,10].map(r=>`<button class="rpe-btn" id="rpe-${ex.id}-${r}" onclick="setRPE('${ex.id}',${r})">${r}</button>`).join('')}</div>
+          <div class="pr-flash" id="pr-${ex.id}">New PR!</div>
+          <div class="rest-timer" id="rest-${ex.id}">
+            <div><div class="rest-count" id="rest-count-${ex.id}">90</div><div class="rest-label">Rest</div></div>
+            <button class="rest-skip" onclick="stopRest('${ex.id}')">Skip</button>
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+
+  html += `<div class="section-label">Session notes</div>
+    <div class="session-note-wrap"><textarea class="session-note" id="session-note" placeholder="How did it feel? Any pain? PRs? Notes..."></textarea></div>
+    <button class="finish-btn" onclick="finishSession()">Finish session</button>
+    <div style="height:16px"></div>`;
+
+  document.getElementById('session-content').innerHTML = html;
+}
+
+function renderSetRow(exId, i, isWarm){
+  const label = isWarm ? 'Warm-up' : `Set ${isWarm===false&&i===0?1:i}`;
+  const actualIdx = isWarm ? 0 : i;
+  return `<div class="set-row" id="setrow-${exId}-${i}">
+    <div class="set-num">${isWarm?'W':i+1}</div>
+    <div class="set-input-wrap">
+      <div><input class="set-input" type="number" inputmode="decimal" placeholder="kg" id="kg-${exId}-${i}" style="width:72px" onchange="checkPR('${exId}',${i})"><div class="set-label">kg</div></div>
+      <div><input class="set-input" type="number" inputmode="numeric" placeholder="reps" id="reps-${exId}-${i}" style="width:72px"><div class="set-label">reps</div></div>
+      <div><input class="set-input" type="number" inputmode="numeric" placeholder="s" id="dur-${exId}-${i}" style="width:60px"><div class="set-label">secs</div></div>
+    </div>
+    <button class="set-done-btn" id="done-${exId}-${i}" onclick="markSetDone('${exId}',${i})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+  </div>`;
+}
+
+function toggleEx(id){
+  const body = document.getElementById('exbody-'+id);
+  const chev = document.getElementById('chevron-'+id);
+  const open = body.style.display==='block';
+  body.style.display = open?'none':'block';
+  chev.style.transform = open?'':'rotate(180deg)';
+}
+
+function addSet(exId){
+  const container = document.getElementById('sets-'+exId);
+  const rows = container.querySelectorAll('.set-row');
+  const i = rows.length;
+  const div = document.createElement('div');
+  div.innerHTML = renderSetRow(exId, i, false);
+  container.appendChild(div.firstElementChild);
+}
+
+function markSetDone(exId, i){
+  const btn = document.getElementById('done-'+exId+'-'+i);
+  btn.classList.toggle('done');
+  if(btn.classList.contains('done')) startRest(exId);
+}
+
+function startRest(exId){
+  clearInterval(restInterval);
+  const timer = document.getElementById('rest-'+exId);
+  timer.classList.add('visible');
+  let secs = 90;
+  document.getElementById('rest-count-'+exId).textContent = secs;
+  restInterval = setInterval(()=>{
+    secs--;
+    const el = document.getElementById('rest-count-'+exId);
+    if(el) el.textContent = secs;
+    if(secs<=0){ clearInterval(restInterval); timer.classList.remove('visible'); toast('Rest done!'); }
+  },1000);
+}
+
+function stopRest(exId){
+  clearInterval(restInterval);
+  document.getElementById('rest-'+exId).classList.remove('visible');
+}
+
+function setRPE(exId, val){
+  [6,7,8,9,10].forEach(r=>{ const b=document.getElementById('rpe-'+exId+'-'+r); if(b) b.classList.remove('sel'); });
+  const btn = document.getElementById('rpe-'+exId+'-'+val);
+  if(btn) btn.classList.add('sel');
+  if(!sessionLogs[exId]) sessionLogs[exId]={};
+  sessionLogs[exId].rpe = val;
+}
+
+function checkPR(exId, i){
+  const kg = parseFloat(document.getElementById('kg-'+exId+'-'+i)?.value||0);
+  const reps = parseInt(document.getElementById('reps-'+exId+'-'+i)?.value||0);
+  if(!kg||!reps) return;
+  const key = exId;
+  const prev = state.prs[key];
+  const est1rm = kg*(1+reps/30);
+  if(!prev || est1rm > prev.est1rm){
+    state.prs[key] = {kg, reps, est1rm, date: today()};
+    saveState(state);
+    const flash = document.getElementById('pr-'+exId);
+    if(flash){ flash.textContent=`New PR! ${kg}kg × ${reps} reps`; flash.classList.add('show'); }
+  }
+}
+
+function finishSession(){
+  updateStreak();
+  state.logs[today()+'-'+currentSession.id] = {
+    date: today(),
+    session: currentSession.id,
+    label: currentSession.label,
+    note: document.getElementById('session-note')?.value||'',
+    ts: Date.now()
+  };
+  saveState(state);
+  toast('Session logged!');
+  setTimeout(()=>{ closeSession(); renderToday(); },600);
+}
+
+// ── SWAP ──────────────────────────────────────────────────────────────────────
+function openSwap(exId, alts){
+  swapTarget = exId;
+  const list = document.getElementById('swap-list');
+  list.innerHTML = alts.map(a=>`
+    <div class="alt-item" onclick="doSwap('${a}')">
+      <div><div class="alt-name">${a}</div></div>
+      <span class="use-btn">Use</span>
+    </div>`).join('');
+  document.getElementById('swap-modal').classList.add('open');
+}
+
+function closeSwap(){ document.getElementById('swap-modal').classList.remove('open'); }
+
+function doSwap(name){
+  const el = document.getElementById('exname-'+swapTarget);
+  if(el) el.textContent = name;
+  if(!state.swaps[currentSession.id]) state.swaps[currentSession.id]={};
+  state.swaps[currentSession.id][swapTarget] = name;
+  saveState(state);
+  closeSwap();
+  toast('Exercise swapped');
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────────
+function renderProgress(){
+  const allLogs = Object.values(state.logs).sort((a,b)=>b.ts-a.ts);
+  const totalSessions = allLogs.length;
+  const thisWeek = allLogs.filter(l=>{ const d=new Date(l.date); const now=new Date(); const diff=(now-d)/86400000; return diff<7; }).length;
+
+  let html = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val">${totalSessions}</div><div class="stat-lbl">Total sessions</div></div>
+      <div class="stat-card"><div class="stat-val">${thisWeek}</div><div class="stat-lbl">This week</div></div>
+      <div class="stat-card"><div class="stat-val">${state.streak.count}</div><div class="stat-lbl">Day streak</div></div>
+      <div class="stat-card"><div class="stat-val">${state.bodyweight.length?state.bodyweight[state.bodyweight.length-1].val+'kg':'–'}</div><div class="stat-lbl">Bodyweight</div></div>
+    </div>`;
+
+  // Bodyweight log
+  html += `<div class="section-divider">Bodyweight</div>
+    <div class="bw-section">
+      <div class="bw-row">
+        <input class="bw-input" type="number" inputmode="decimal" placeholder="kg" id="bw-input">
+        <button class="bw-log-btn" onclick="logBodyweight()">Log</button>
+      </div>
+      ${state.bodyweight.slice(-5).reverse().map(e=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px"><span style="color:var(--muted)">${fmtDate(e.date)}</span><span style="font-family:var(--font-head);font-weight:700">${e.val}kg</span></div>`).join('')}
+    </div>`;
+
+  // PRs
+  const prKeys = Object.keys(state.prs);
+  if(prKeys.length){
+    html += `<div class="section-divider">Personal records</div>
+      <div class="card" style="cursor:default">
+        ${prKeys.map(k=>`<div class="pr-row"><div><div>${k.replace(/-/g,' ')}</div><div style="font-size:11px;color:var(--muted)">${fmtDate(state.prs[k].date)}</div></div><div class="pr-val">${state.prs[k].kg}kg × ${state.prs[k].reps}</div></div>`).join('')}
+      </div>`;
+  }
+
+  // History
+  if(allLogs.length){
+    html += `<div class="section-divider">Session history</div>
+      <div class="card" style="cursor:default">
+        ${allLogs.slice(0,20).map(l=>`<div class="history-row"><div class="history-date">${fmtDate(l.date)}</div><div class="history-title">${l.label}</div>${l.note?`<div class="history-note">${l.note}</div>`:''}</div>`).join('')}
+      </div>`;
+  } else {
+    html += `<div class="empty-state">No sessions logged yet.<br>Complete a workout to see your progress here.</div>`;
+  }
+
+  html += `<div style="height:8px"></div>
+    <div class="section-divider">Backup</div>
+    <div class="card" style="cursor:default">
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Export your data before installing an updated version of Gray Train, then import it back in so nothing is lost.</div>
+      <div style="display:flex;gap:8px">
+        <button class="bw-log-btn" style="flex:1" onclick="exportData()">Export data</button>
+        <button class="bw-log-btn" style="flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border2)" onclick="document.getElementById('import-file').click()">Import data</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <div style="height:16px"></div>`;
+  document.getElementById('progress-content').innerHTML = html;
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'graytrain-backup-'+today()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded');
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const imported = JSON.parse(e.target.result);
+      state = imported;
+      saveState(state);
+      toast('Data restored');
+      renderProgress();
+      renderToday();
+    }catch(err){
+      toast('Import failed — invalid file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function logBodyweight(){
+  const val = parseFloat(document.getElementById('bw-input')?.value);
+  if(!val) return;
+  state.bodyweight.push({date:today(), val});
+  saveState(state);
+  toast('Weight logged');
+  renderProgress();
+}
+
+// ── KNEE REHAB ────────────────────────────────────────────────────────────────
+function renderKnee(){
+  const todayKey = today();
+  const checked = state.kneeLog[todayKey] || [];
+  const pct = Math.round((checked.length/KNEE_CHECKLIST.length)*100);
+
+  let html = `
+    <div style="padding:0 16px 4px">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Today's rehab checklist</div>
+      <div class="checklist-progress"><div class="checklist-bar" style="width:${pct}%"></div></div>
+      <div class="checklist-pct">${checked.length}/${KNEE_CHECKLIST.length} complete</div>
+    </div>
+    <div class="card" style="cursor:default;padding:0">
+      ${KNEE_CHECKLIST.map(item=>{
+        const done = checked.includes(item.id);
+        return `<div class="checklist-item" onclick="toggleKnee('${item.id}')">
+          <div class="check-box ${done?'checked':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div><div class="check-text" style="${done?'text-decoration:line-through;color:var(--muted)':''}">${item.name}</div><div class="check-sub">${item.sub}</div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="section-divider">Why these matter</div>
+    <div class="card" style="cursor:default;font-size:13px;color:var(--muted);line-height:1.7">
+      Spanish squat isometrics directly load the patellar tendon without shear — the gold standard for tendinopathy recovery. Step-downs build eccentric quad control. Calf work protects your knee mechanics on every run. Consistency here is what separates a strong comeback from a relapse.
+    </div>
+    <div style="height:16px"></div>`;
+
+  document.getElementById('knee-content').innerHTML = html;
+}
+
+function toggleKnee(id){
+  const todayKey = today();
+  if(!state.kneeLog[todayKey]) state.kneeLog[todayKey]=[];
+  const arr = state.kneeLog[todayKey];
+  const idx = arr.indexOf(id);
+  if(idx>-1){ arr.splice(idx,1); } else { arr.push(id); }
+  saveState(state);
+  renderKnee();
+  if(arr.length===KNEE_CHECKLIST.length) toast('Rehab complete!');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderToday();
+</script>
+</body>
+</html>
